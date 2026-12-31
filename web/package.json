@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "esbuild": "0.25.9",
+    "planck": "1.4.2",
+    "three": "0.179.1"
+  },
+  "name": "gravity-box-esp32",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs ../index.html"
+  }
+}

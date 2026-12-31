@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "author": "Uri Shaked",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 9.6,
+      "left": -100.76,
+      "attrs": {
+        "env": "micropython-20231005-v1.21.0"
+      }
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "lcd",
+      "top": -34,
+      "left": 150,
+      "attrs": {},
+      "rotate": 90
+    }
+  ],
+  "connections": [
+    ["esp:TX","$serialMonitor:RX","",[]],
+    ["esp:RX","$serialMonitor:TX","",[]],
+    ["esp:3V3","lcd:VCC","red",["v-48","h182.4"]],
+    ["esp:GND.2","lcd:GND","black",["h76.8"]],
+    ["esp:5","lcd:CS","orange",["h48"]],
+    ["esp:4","lcd:RST","purple",["h38.4"]],
+    ["esp:2","lcd:D/C","blue",["h28.8"]],
+    ["esp:23","lcd:MOSI","green",["h67.2"]],
+    ["esp:18","lcd:SCK","gold",["h57.6"]],
+    ["lcd:LED","lcd:VCC","red",["h-9.6"]]
+  ],
+  "dependencies": {}
+}

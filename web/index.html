@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重力方盒 · 拖动窗口摇一摇</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;color:#202d45;--s:min(88vw,calc(100dvh - 162px),830px);--r:calc(var(--s)*.058)}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 45% 25%,#fafbfe,#e9edf5 68%,#dbe3ef);user-select:none;overflow:hidden}
+main{width:var(--s);position:relative}
+header,footer,nav,button,h1{display:flex;align-items:center}
+header{height:44px;justify-content:space-between;margin:0 1px 18px}
+h1{font-size:20px;letter-spacing:.04em;font-weight:700;gap:9px;margin:0;white-space:nowrap}
+nav{gap:7px}
+button{border:1px solid #d6dee9;border-radius:13px;padding:0;width:37px;height:37px;background:#ffffffbd;color:#35445d;justify-content:center;font:inherit;font-size:13px;gap:6px;cursor:pointer;box-shadow:0 2px 3px #12254109,inset 0 1px 1px white}
+button:hover{background:#fff;color:#2157cd}button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid #5675ff}
+button[aria-pressed=true]{color:#385af4;background:#edf2ff;border-color:#bfcfff}
+button svg,footer svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pop{width:auto;padding:0 13px;font-weight:550}
+#case{width:100%;aspect-ratio:1;border-radius:var(--r);padding:3.4%;position:relative;background:linear-gradient(145deg,#fff 5%,#f3f6fb 30%,#d2d9e4 91%,#e5e9f2);box-shadow:inset 1px 2px 2px #fff,inset -2px -3px 3px #a9b4c3,0 3px 0 #a8b3c6,0 10px 16px -5px #1a2e5333,0 24px 55px -18px #23395b52}
+#well{position:relative;width:100%;height:100%;border-radius:calc(var(--r)*.51);overflow:hidden;background:#162238;box-shadow:0 -2px 3px #8392a7,0 2px 2px #fff,0 0 0 2px #b5bfd1}
+#well:after{content:"";inset:0;position:absolute;border-radius:inherit;box-shadow:inset 1px 2px 4px #02061289,inset -2px -2px 1px #8babc733;pointer-events:none}
+canvas{display:block;width:100%;height:100%}
+footer{height:26px;gap:8px;justify-content:center;margin-top:24px;color:#596981;font-size:13px;letter-spacing:.03em;white-space:nowrap}
+footer svg{color:#566984}
+#meter{height:26px;width:26px;border-radius:50%;background:#d3dce9;box-shadow:inset 0 1px 3px #8294af78;display:grid;place-items:center}
+#dot{width:10px;height:10px;background:#4971fd;box-shadow:inset 0 2px 2px #fff6,0 1px 4px #2a4dae65;border-radius:50%}
+#panel{position:absolute;z-index:2;top:52px;right:0;width:min(290px,100%);padding:18px 20px 16px;border-radius:20px;background:#f9fbfffa;box-shadow:0 12px 32px #0b1c4145;border:1px solid white}
+label{display:grid;grid-template-columns:1fr auto;font-weight:600;align-items:center;gap:6px;font-size:13px}
+input{grid-column:1/-1;width:100%;accent-color:#4668fb;margin:3px 0 14px;cursor:pointer}
+output{font-variant-numeric:tabular-nums;color:#4961ac}
+#defaults{width:100%;height:32px}
+[hidden]{display:none!important}
+@media(max-width:510px),(max-height:600px){#pop span{display:none}#pop{width:35px;padding:0}h1{font-size:17px;gap:5px}header{margin-bottom:9px}nav{gap:4px}button{width:33px;height:33px;border-radius:10px}:root{--s:min(94vw,calc(100dvh - 112px))}footer{margin-top:14px;font-size:12px}}
+@media(max-height:420px){header,footer{display:none}:root{--s:min(95vw,95dvh)}}
+</style>
+<main>
+<header>
+<h1><svg width="29" height="31" viewBox="0 0 32 34" aria-hidden="true"><path d="M16 1 30 8.5 16 16 2 8.5Z" fill="#88baff"/><path d="M2 9.8 15.4 17v15L2 24.5Z" fill="#4779fd"/><path d="M30 9.8 16.6 17v15L30 24.5Z" fill="#274ac2"/></svg>重力方盒</h1>
+<nav>
+<button id="reset" aria-label="重新撒入方块" title="重新撒入方块"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.4 7.1M3 4v7h7"/></svg></button>
+<button id="sound" aria-label="碰撞音效" title="碰撞音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="m16 10 5 5m0-5-5 5"/></svg></button>
+<button id="tune" title="调整手感" aria-label="调整手感" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg></button>
+<button id="pop" aria-label="打开独立小窗" title="打开独立小窗"><svg viewBox="0 0 24 24"><path d="M13 4H4v16h16v-9m-10 3L21 3m-7 0h7v7"/></svg><span>独立小窗</span></button>
+</nav>
+</header>
+<div id="case"><div id="well"><canvas aria-label="可随窗口摇晃的三维彩色方块"></canvas></div></div>
+<div id="panel" hidden>
+<label>方块数量<output></output><input id="count" type="range" min="8" max="80" value="52"></label>
+<label>摇晃灵敏度<output></output><input id="gain" type="range" min="0.4" max="3.5" step="0.1" value="1.6"></label>
+<label>重力<output></output><input id="grav" type="range" min="0.3" max="2" step="0.1" value="1"></label>
+<label>弹性<output></output><input id="bounce" type="range" min="0" max="0.8" step="0.05" value="0.3"></label>
+<button id="defaults">恢复默认</button>
+</div>
+<footer><div id="meter"><i id="dot"></i></div><span id="hint">拖动浏览器窗口的标题栏，摇一摇</span></footer>
+</main>
+<script>/*BUNDLE*/</script>
+</html>
