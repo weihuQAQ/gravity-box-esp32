@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "author": "Uri Shaked",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 9.6,
+      "left": -100.76,
+      "attrs": {
+        "env": "micropython-20231005-v1.21.0"
+      }
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "lcd",
+      "top": -55,
+      "left": 142,
+      "attrs": {},
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "up",
+      "top": 202,
+      "left": 190,
+      "attrs": {
+        "color": "cyan",
+        "key": "W",
+        "label": "UP / W",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "left",
+      "top": 278,
+      "left": 120,
+      "attrs": {
+        "color": "blue",
+        "key": "A",
+        "label": "LEFT / A",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "down",
+      "top": 278,
+      "left": 190,
+      "attrs": {
+        "color": "green",
+        "key": "S",
+        "label": "DOWN / S",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "right",
+      "top": 278,
+      "left": 260,
+      "attrs": {
+        "color": "orange",
+        "key": "D",
+        "label": "RIGHT / D",
+        "bounce": "0"
+      }
+    }
+  ],
+  "connections": [
+    ["esp:TX","$serialMonitor:RX","",[]],
+    ["esp:RX","$serialMonitor:TX","",[]],
+    ["esp:3V3","lcd:VCC","red",["v-48","h182.4","v0"]],
+    ["esp:GND.2","lcd:GND","black",["h76.8","v0"]],
+    ["esp:5","lcd:CS","orange",["h48","v0"]],
+    ["esp:4","lcd:RST","purple",["h38.4","v0"]],
+    ["esp:2","lcd:D/C","blue",["h28.8","v0"]],
+    ["esp:23","lcd:MOSI","green",["h67.2","v0"]],
+    ["esp:18","lcd:SCK","gold",["h57.6","v0"]],
+    ["lcd:LED","lcd:VCC","red",["h-9.6"]],
+    ["up:1.l","esp:32","",[]],
+    ["up:2.l","esp:GND.1","",[]],
+    ["left:1.l","esp:33","",[]],
+    ["left:2.l","esp:GND.1","",[]],
+    ["down:1.l","esp:25","",[]],
+    ["down:2.l","esp:GND.1","",[]],
+    ["right:1.l","esp:26","",[]],
+    ["right:2.l","esp:GND.1","",[]]
+  ],
+  "dependencies": {},
+  "serialMonitor": {
+    "display": "never"
+  }
+}

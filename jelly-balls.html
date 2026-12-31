@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>果冻球 · 摇一摇</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#2c304b;background:#f7f8ff;--purple:#6b53e7}
+body{margin:0;height:100vh;height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 20% 0%,#fff7f9,transparent 64%),radial-gradient(ellipse at 80% 100%,#dcf1fe,transparent 62%),linear-gradient(155deg,#fbfbff,#ebeaff);overflow:hidden;user-select:none;-webkit-user-select:none}
+main{width:min(94vw,calc((100dvh - 140px)*1.45),1320px);position:relative}
+header,footer,nav,button,h1,.hint{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:0 5px}
+header{margin-bottom:17px;height:42px}
+h1{font-size:23px;letter-spacing:.045em;margin:0;font-weight:750;gap:11px;white-space:nowrap}
+.logo{position:relative;width:37px;height:35px;transform:rotate(-12deg)}
+.logo i{position:absolute;border-radius:50%;box-shadow:inset 1px 1px 2px #fff8,0 3px 5px #5443b325;background:radial-gradient(ellipse at 32% 23%,#ffffffde 1%,transparent 23%),linear-gradient(146deg,var(--a),var(--b))}
+.logo i:nth-child(1){--a:#ffab86;--b:#ff4582;width:21px;height:21px;top:0;left:3px}
+.logo i:nth-child(2){--a:#7cf8ff;--b:#288bff;width:16px;height:16px;left:0;bottom:1px}
+.logo i:nth-child(3){--a:#cab0ff;--b:#7454f8;width:23px;height:23px;left:14px;bottom:0}
+nav{gap:8px}
+button{outline:0;padding:0;justify-content:center;gap:7px;background:#ffffffae;color:#414561;border:1px solid #dfe0ef;border-radius:14px;box-shadow:inset 0 1px 1px #fff,0 2px 4px #43477709;cursor:pointer;width:39px;height:39px;font:inherit;font-weight:550;font-size:13px;transition:background .15s,transform .17s}
+button:hover,button[aria-expanded=true]{background:white;color:var(--purple);transform:translateY(-1px)}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:3px solid #8f7efa;outline-offset:2px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#pop,#shake{width:auto;padding:0 15px;white-space:nowrap}
+#pop{margin-left:3px}
+#tray{position:relative;width:100%;height:min(calc(100dvh - 140px),104vw,970px);border:6px solid #ffffffd9;border-radius:clamp(25px,4vw,45px);box-shadow:0 2px 3px #ffffffde,inset 0px 2px 10px #8081b02b,0 12px 36px -10px #423c8233,0 2px 5px #46509512;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 38% 22%,#fcfcff,#e3e6f7 95%);touch-action:none}
+#tray:after{content:"";position:absolute;inset:0;box-shadow:inset 0 3px 11px #48577b1f,inset 0 0 0 1px #787fa62e;border-radius:inherit;pointer-events:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+footer{margin-top:19px;gap:12px}
+.hint{gap:9px;color:#686e8d;letter-spacing:.025em;font-size:13px}
+.hint svg{color:#8175cf;flex-shrink:0}
+#shake{color:white;background:linear-gradient(130deg,#8876ff,#6045dd);border-color:#7358e7;box-shadow:inset 0 1px 2px #ffffff54,0 4px 10px #6b4ae52b;border-radius:18px;height:36px}
+#shake svg{width:19px}
+#panel{position:absolute;z-index:3;right:3px;top:50px;border:1px solid white;background:#fcfcffed;backdrop-filter:blur(22px);box-shadow:0 15px 50px #24205a33;border-radius:24px;width:min(300px,99%);padding:20px 21px 17px;max-height:calc(100dvh - 88px);overflow:auto}
+label{display:grid;grid-template-columns:1fr auto;gap:9px;font-size:13px;font-weight:600}
+output{color:var(--purple);font-variant-numeric:tabular-nums}
+input{width:100%;grid-column:1/-1;accent-color:var(--purple);margin:0 0 16px;cursor:pointer}
+#defaults{width:100%;height:34px}
+[hidden]{display:none!important}
+@media(max-width:620px){h1{font-size:20px;gap:7px}nav{gap:5px}#pop span,.extra{display:none}#pop{width:36px;padding:0;margin:0}button{width:36px;height:36px;border-radius:12px}main{width:94vw}#tray{height:min(calc(100dvh - 130px),123vw);border-width:5px}.hint{font-size:12px;gap:5px}#shake{padding:0 12px}}
+@media(max-width:380px){.hint svg{display:none}.logo{transform:scale(.83)}h1{gap:2px}#panel{max-height:calc(100dvh - 108px)}}
+@media(max-height:540px){main{width:min(94vw,145dvh)}#tray{height:calc(100dvh - 74px)}header{height:36px;margin-bottom:10px}footer{display:none}#panel{top:42px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>果冻球</h1>
+<nav>
+<button id="reset" title="重新排列" aria-label="重新排列"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+<button id="pause" title="暂停" aria-label="暂停"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14M16 5v14" stroke-width="3.2"/></svg></button>
+<button id="tune" title="调整手感" aria-label="调整手感" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg></button>
+<button id="pop" aria-label="独立小窗" title="独立小窗"><svg viewBox="0 0 24 24"><path d="M14 4H4v16h16v-9m-10 3L21 3m-7 0h7v7"/></svg><span>独立小窗</span></button>
+</nav>
+</header>
+<div id="tray"><canvas aria-label="可拖动、互相挤压的彩色软球"></canvas></div>
+<div id="panel" hidden>
+<label>主球数量<output></output><input id="count" type="range" min="2" max="9" step="1" value="5"></label>
+<label>填缝球数量<output></output><input id="fillers" type="range" min="0" max="14" step="1" value="8"></label>
+<label>饱满度<output></output><input id="size" type="range" min="0.72" max="1.23" step=".01" value="1"></label>
+<label>弹性<output></output><input id="spring" type="range" min="0.4" max="2" step=".1" value="1"></label>
+<label>静置速度<output></output><input id="drift" type="range" min="0" max="2" step=".1" value="1"></label>
+<label>摇晃灵敏度<output></output><input id="gain" type="range" min="0.3" max="3" step=".1" value="1.3"></label>
+<button id="defaults">恢复默认</button>
+</div>
+<footer>
+<div class="hint"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg><span id="tip">摇动窗口，或拖动小球<span class="extra">互相挤压</span></span></div>
+<button id="shake"><svg viewBox="0 0 24 24"><path d="M4 8q-3 4 0 8M20 8q3 4 0 8"/><rect x="7" y="4" width="10" height="16" rx="3" transform="rotate(16 12 12)"/></svg>摇一摇</button>
+</footer>
+</main>
+<script>'use strict';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), TAU=Math.PI*2;
+const palette=['#ff3973','#ffae16','#8a50fb','#159dff','#10dbae','#ff6740','#ec55e9','#98df32','#4461ef'];
+const pearls=['#ff7850','#3ec3ff','#f68dce','#934cff','#21dfbf','#ffcc24','#f34387','#517aff','#ff9348','#38e989','#d957ff','#02b6ef','#ff7490','#8eda37'];
+const sizes=[1.075,.925,1.015,.955,1.045,.94,1.06,.98,1.02];
+const smallSizes=[.44,.34,.38,.28,.36,.42,.30,.39,.32,.43,.27,.34,.40,.33];
+const defaults={count:5,fillers:8,size:1,spring:1,drift:1,gain:1.3};
+const mix=(a,b,u)=>a+(b-a)*u;
+
+class Jelly {
+  constructor(width,height,options={}){
+    this.opts={...defaults,...options};
+    this.w=width;this.h=height;
+    this.time=0;this.tick=0;
+    this.energy=0;
+    this.balls=[];
+    this.reset();
+  }
+  resize(w,h){
+    for(const b of this.balls){b.x*=w/this.w;b.y*=h/this.h}
+    this.w=w;this.h=h;
+  }
+  reset(random=false){
+    const {w,h}=this,n=this.opts.count;
+    this.drag=null;
+    this.balls=[];
+    this.energy=0;
+    const extras=this.opts.fillers;
+    const area=sizes.slice(0,n).reduce((t,r)=>t+r*r,0)+smallSizes.slice(0,extras).reduce((t,r)=>t+r*r,0);
+    this.base=Math.sqrt(w*h*.817/(area*Math.PI));
+    const add=(x,y,factor,color,phase,small)=>{
+      const r=this.base*factor*(1+.56*(this.opts.size-1));
+      this.balls.push({x,y,vx:0,vy:0,phase,r,r0:r,radius:r,rv:0,
+        ax:0,ay:0,xx:0,xy:0,ux:0,uy:0,forceX:0,forceY:0,
+        color,factor,small,planes:[]});
+    };
+    const rot=random?Math.random()*TAU:0;
+    const order=Array.from({length:n},(_,i)=>i);
+    if(random)for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+    const start=[[.23,.238],[.755,.23],[.493,.51],[.228,.75],[.772,.76]];
+    for(let i=0;i<n;i++){
+      const middle=n>=5&&i===n-1;
+      const angle=rot+(i/(n-(n>=5?1:0)))*TAU+Math.PI*1.25;
+      let x=middle ? .5:.5+.31*Math.cos(angle), y=middle ? .5:.5+.31*Math.sin(angle);
+      if(n===5&&!random)[x,y]=start[i];
+      if(n===2){x=w>=h ? .25+.5*i:.5;y=w<h ? .25+.5*i:.5}
+      add(x*w,y*h,sizes[order[i]],palette[order[i]],i*2.39996+rot,false);
+    }
+    // Seed the little drops in the largest open pockets, including corners.
+    for(let i=0;i<extras;i++){
+      let best=-Infinity,bx=0,by=0;
+      for(let row=1;row<32;row++)for(let col=1;col<32;col++){
+        const x=col*w/32,y=row*h/32;
+        let gap=Math.min(x,w-x,y,h-y);
+        if(gap<=best)continue;
+        for(const b of this.balls){
+          gap=Math.min(gap,Math.hypot(x-b.x,y-b.y)-b.r);
+          if(gap<=best)break;
+        }
+        if(gap>best){best=gap;bx=x;by=y}
+      }
+      add(bx,by,smallSizes[i],pearls[i],(i+9)*2.39996+rot,true);
+    }
+    this.contacts();
+  }
+  // An impulse is expressed in box lengths per second, independent of resolution.
+  impulse(x,y){
+    const strength=Math.hypot(x,y);
+    if(strength<.00001)return;
+    this.energy=Math.min(1.6,this.energy+strength*.32);
+    const k=Math.min(1,5.6/strength);
+    for(const b of this.balls){
+      b.vx=clamp(b.vx+x*k,-5.5,5.5);
+      b.vy=clamp(b.vy+y*k,-5.5,5.5);
+    }
+  }
+  contacts(){
+    const B=this.balls;
+    for(const b of B){
+      b.weight=b.r*b.r*1.08;
+      b.planes.length=0;
+      b.planes.push([1,0,this.w-b.x],[-1,0,b.x],[0,1,this.h-b.y],[0,-1,b.y]);
+    }
+    // Adjust the power weights before splitting the box. Without a common
+    // weight per drop, three different tangent planes can leave triangular holes.
+    const pairs=[];
+    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){
+      const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.00001;
+      if(d>2.5*(a.r+b.r))continue;
+      pairs.push({a,b,d,x:dx/d,y:dy/d});
+    }
+    for(let k=0;k<3;k++)for(const {a,b,d} of pairs){
+      const cut=(d*d+a.weight-b.weight)/(2*d);
+      const correction=(clamp(cut,.66*a.r,d-.66*b.r)-cut)*d;
+      a.weight+=correction;
+      b.weight-=correction;
+    }
+    for(const {a,b,d,x,y} of pairs){
+      const curve=.37*(1/b.r-1/a.r);
+      const center=.38*curve*Math.min(a.r,b.r)**2;
+      const cut=clamp((d*d+a.weight-b.weight)/(2*d)-center,a.r*.48,d-b.r*.48);
+      a.planes.push([x,y,cut,curve]);b.planes.push([-x,-y,d-cut,-curve]);
+    }
+  }
+  step(dt){
+    const {w,h,balls:B,opts:o}=this;
+    const energy=this.energy;
+    const flow=o.drift+energy*1.65;
+    this.time+=dt*flow;
+    this.energy*=Math.exp(-1.7*dt);
+    const t=this.time,base=this.base,s=o.spring;
+    const spin=(.57+.27*Math.sin(t*.83))*flow;
+    const gx=.34*Math.sin(.94*t+.2)+.29*Math.cos(1.57*t);
+    const gy=.38*Math.cos(1.26*t-.4)+.22*Math.sin(1.7*t);
+    const stiffness=(29+energy*34)*s, damping=5.6*Math.sqrt(s);
+    for(const b of B){
+      const p=b.phase;
+      b.r0=base*b.factor*(1+.56*(o.size-1));
+      const target=b.r0*(1+.049*Math.sin(t*1.6+p)+.028*Math.cos(t*2.25+p*.6)+energy*.029);
+      b.r=mix(b.r,target,1-Math.exp(-dt*7));
+      const rx=b.x-w*.5,ry=b.y-h*.5;
+      // Slow circulation, irregular breathing and a varying common tilt.
+      const orbit=(4.6-2.2*Math.abs(w-h))*spin;
+      b.ax=1.7*flow*(gx+.37*Math.cos(1.39*t+2*p)) - ry*orbit - rx*.92;
+      b.ay=1.7*flow*(gy+.39*Math.sin(1.18*t+p)) + rx*orbit - ry*.92;
+      // Surface tension pulls a small drop towards the open side of its pocket.
+      if(b.small){
+        let fx=0,fy=0;
+        for(const [nx,ny,d] of b.planes){
+          const near=Math.max(0,1.4-d/b.r);
+          fx-=nx*near;fy-=ny*near;
+        }
+        b.ax+=fx*1.55;b.ay+=fy*1.55;
+      }
+      b.forceX=b.forceY=0;
+      if(this.drag?.b===b){
+        b.ax+=clamp((this.drag.x-b.x)*260-b.vx*22,-46,46);
+        b.ay+=clamp((this.drag.y-b.y)*260-b.vy*22,-46,46);
+      }
+    }
+    // A sparse pressure grid gently draws each drop toward unoccupied space.
+    this.tick=(this.tick+1)%6;
+    if(!this.tick){
+      for(const b of B){b.sx=0;b.sy=0;b.num=0}
+      for(let i=0;i<14;i++)for(let j=0;j<14;j++){
+        let best=Infinity,closest=null;
+        const x=w*(i+.5)/14,y=h*(j+.5)/14;
+        for(const b of B){
+          const dist=(x-b.x)**2+(y-b.y)**2-b.weight;
+          if(dist<best){best=dist;closest=b}
+        }
+        closest.sx+=x;closest.sy+=y;closest.num++;
+      }
+      for(const b of B){
+        b.fx=b.num?b.sx/b.num-b.x:0;
+        b.fy=b.num?b.sy/b.num-b.y:0;
+      }
+    }
+    for(const b of B){
+      const strength=(b.small?25:14)/(1+energy*3);
+      b.ax+=(b.fx||0)*strength;
+      b.ay+=(b.fy||0)*strength;
+    }
+    // Repulsive normal forces and damping. Track anisotropic stress separately.
+    for(let i=0;i<B.length;i++){
+      const a=B[i];
+      for(let j=i+1;j<B.length;j++){
+        const b=B[j], dx=b.x-a.x,dy=b.y-a.y;
+        const span=(a.r+b.r)*.994;
+        if(Math.abs(dx)>span||Math.abs(dy)>span)continue;
+        const d=Math.hypot(dx,dy)||.00001,depth=span-d;
+        if(depth<=0)continue;
+        const nx=dx/d,ny=dy/d;
+        const dv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+        const f=Math.max(0,stiffness*depth*(.62+6*depth/span)-damping*dv);
+        const fx=f*nx,fy=f*ny;
+        // Smaller drops are lighter and slide out from under the heavier ones.
+        const wa=2*b.r/(a.r+b.r),wb=2-wa;
+        a.ax-=fx*wa;a.ay-=fy*wa;b.ax+=fx*wb;b.ay+=fy*wb;
+        const c=f*(nx*nx-ny*ny),q=2*f*nx*ny;
+        a.forceX+=c;b.forceX+=c;a.forceY+=q;b.forceY+=q;
+      }
+    }
+    for(const b of B){
+      const k=stiffness*1.75;
+      const wall=(depth,speed)=>depth<=0?0:Math.max(0,depth*k*(.66+3*depth/b.r)-speed*damping*1.32);
+      const left=wall(b.r-b.x,b.vx),right=wall(b.r-w+b.x,-b.vx);
+      const top=wall(b.r-b.y,b.vy),bottom=wall(b.r-h+b.y,-b.vy);
+      b.ax+=left-right;b.ay+=top-bottom;
+      b.forceX+=left+right-top-bottom;
+      const loss=Math.exp(-dt*(1.88-.53*energy));
+      b.vx=clamp((b.vx+dt*b.ax)*loss,-5.6,5.6);b.vy=clamp((b.vy+dt*b.ay)*loss,-5.6,5.6);
+      b.x+=dt*b.vx;b.y+=dt*b.vy;
+    }
+    // Prevent centre crossings on sudden window moves.
+    for(let k=0;k<3;k++){
+      for(let i=0;i<B.length;i++){
+        const a=B[i];
+        for(let j=i+1;j<B.length;j++){
+          const b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.00001;
+          const overlap=.60*(a.r+b.r)-d;
+          if(overlap<=0)continue;
+          const nx=dx/d,ny=dy/d;
+          const f=.61*Math.max(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny);
+          a.x-=nx*overlap*.5;b.x+=nx*overlap*.5;
+          a.y-=ny*overlap*.5;b.y+=ny*overlap*.5;
+          a.vx-=f*nx;b.vx+=f*nx;a.vy-=f*ny;b.vy+=f*ny;
+        }
+        const r=a.r*.47;
+        if(a.x<r||a.x>w-r){a.x=clamp(a.x,r,w-r);a.vx*=-.32}
+        if(a.y<r||a.y>h-r){a.y=clamp(a.y,r,h-r);a.vy*=-.32}
+      }
+    }
+    this.contacts();
+    for(const b of B){
+      // Replace the area lost beyond each plane, with a damped pressure spring.
+      let lost=0;
+      for(const plane of b.planes){
+        const c=plane[2]/b.r;
+        if(c<1)lost+=Math.acos(c)-c*Math.sqrt(1-c*c);
+      }
+      const inflate=(b.small?1.52:1.51)*Math.pow(o.size,1.52);
+      const pressure=b.r*inflate*(1+Math.min(.19,lost*.18));
+      const freq=(b.small?22:18)*Math.sqrt(s);
+      b.rv+=dt*((pressure-b.radius)*freq*freq-b.rv*freq*.81);
+      b.radius+=dt*b.rv;
+      // Trace-free strain expands the two shoulders of a squeezed ball.
+      const stress=Math.hypot(b.forceX,b.forceY);
+      const scalar=-.12/(stress+6);
+      const ax=scalar*b.forceX+.045*Math.sin(b.phase+t*1.8);
+      const ay=scalar*b.forceY+.053*Math.cos(b.phase*1.4+t*1.42);
+      b.ux+=dt*((ax-b.xx)*freq*freq-b.ux*freq*.67);
+      b.uy+=dt*((ay-b.xy)*freq*freq-b.uy*freq*.67);
+      b.xx=clamp(b.xx+b.ux*dt,-.26,.26);b.xy=clamp(b.xy+b.uy*dt,-.26,.26);
+    }
+  }
+}
+
+// A rounded intersection of the elastic outline and the contact planes.
+// In the shader, the curved surface height is differentiated for lighting.
+const vertex=`#version 300 es
+precision highp float;
+uniform vec2 box,centre;
+uniform float radius;
+out vec2 p;
+void main(){
+  vec2 a=vec2(float(gl_VertexID & 1),float(gl_VertexID >> 1))*2.-1.;
+  p=a*1.86;
+  gl_Position=vec4(((centre+p*radius)/box*2.-1.)*vec2(1.,-1.),0.,1.);
+}`;
+const fragment=`#version 300 es
+precision highp float;
+in vec2 p;
+out vec4 frag;
+uniform vec3 tint;
+uniform vec2 strain;
+uniform vec4 plane[26];
+uniform float rounding;
+uniform int n,pass;
+uniform float pixel,clock,heat;
+float sq(float x){return x*x;}
+float bell(float x,float w){return exp(-sq(x/w));}
+float smin(float a,float b,float k){
+  float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;
+}
+float field(vec2 q){
+  mat2 m=mat2(1.-strain.x,-strain.y,-strain.y,1.+strain.x);
+  float e=1.-length(m*q)/sqrt(1.-dot(strain,strain));
+  for(int i=0;i<26;i++){
+    if(i>=n)break;
+    vec4 f=plane[i];
+    float along=f.x*q.y-f.y*q.x;
+    float curve=f.w*sq(along)/(1.+1.7*abs(f.w*along));
+    e=smin(e,f.z-dot(f.xy,q)+curve,rounding);
+  }
+  return e;
+}
+float glint(vec2 q,vec2 center,vec2 width,float angle){
+  float s=sin(angle),c=cos(angle);
+  vec2 v=mat2(c,s,-s,c)*(q-center)/width;
+  float d=dot(v,v);
+  return .44*exp(-1.27*d)+.56*(1.-smoothstep(.42,1.15,d));
+}
+void main(){
+  if(pass==0){
+    float e=field(p-vec2(.028,.095));
+    float d=max(0.,-e);
+    float shadow=.175*bell(d,.145)+.095*bell(d,.285);
+    frag=vec4(mix(vec3(.12,.07,.27),tint,.58),shadow);return;
+  }
+  float e=field(p);
+  float z=sqrt(max(.00001,e*(2.-e)));
+  vec2 slope=vec2(dFdx(z),-dFdy(z))/pixel;
+  vec3 normal=normalize(vec3(-slope,1.));
+  if(e < -.8*pixel)discard;
+  vec2 v=normal.xy;
+  float light=dot(normal,normalize(vec3(-.44,-.82,.42)));
+  float fresnel=pow(1.-normal.z,2.);
+  float bottom=smoothstep(-.22,.94,p.y+.2*p.x);
+  float warm=smoothstep(-.5,.95,-p.x-.73*p.y);
+  vec3 body=tint;
+  vec3 peach=vec3(1.,.80,.56);
+  vec3 shift=vec3(tint.b*.18+tint.r*.43,tint.g*.39+tint.r*.1,tint.b*.46+tint.r*.12);
+  body=mix(body,shift,.26*(1.-light)*(.61+.39*warm));
+  body+=.085*max(0.,light)*vec3(.97,.97,1.);
+  body=mix(body,vec3(1.,.94,1.),.105*warm+.065*z);
+  // A thick translucent rim and light collected at the far side of the gel.
+  vec3 transmitted=mix(vec3(.76,.97,1.),peach,tint.r);
+  body+=transmitted*(.2*bottom*bell(e-.19,.24)+.115*bell(e-.055,.043));
+  body*=1.-.27*bell(e,.045);
+  body=mix(body,vec3(.98,1.,1.),.38*fresnel);
+  float beam=bell(e-.084,.029)*smoothstep(.24,.8,v.y+.52*v.x);
+  float caustic=bell(e-.135,.06)*smoothstep(.35,.96,v.y-.25*v.x);
+  body+=transmitted*(.38*beam+.15*caustic);
+  // Broad studio reflections and two sharp highlights on the moving surface.
+  vec2 q=mix(v,p,.53);
+  q+=.021*vec2(cos(clock),sin(clock));
+  float soft=glint(q,vec2(-.36,-.56),vec2(.53,.29),.51);
+  float key=glint(q,vec2(-.39,-.60),vec2(.222,.084),.56);
+  float dotLight=glint(q,vec2(-.62,-.404),vec2(.052,.042),.76);
+  float strip=bell(e-.048,.022)*smoothstep(.52,.95,-v.x*.48-v.y*.86);
+  float bounce=glint(q,vec2(.64,.4),vec2(.082,.24),.59);
+  float reflection=soft*.31+key*.85+dotLight*.81+strip*.62+bounce*.24;
+  body=mix(body,vec3(1.),clamp(reflection+heat*.03,0.,1.));
+  body+=.024*vec3(.42,.83,1.)*sin(p.x*2.+p.y+clock);
+  frag=vec4(body,smoothstep(-.7*pixel,.7*pixel,e));
+}`;
+
+function webgl(canvas,gl){
+  function compile(type,src){
+    const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+    return sh
+  }
+  const pr=gl.createProgram();
+  gl.attachShader(pr,compile(gl.VERTEX_SHADER,vertex));
+  gl.attachShader(pr,compile(gl.FRAGMENT_SHADER,fragment));
+  gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  const u={};
+  for(const name of ['box','centre','radius','strain','rounding','plane[0]','pass','pixel','n','tint','clock','heat'])u[name]=gl.getUniformLocation(pr,name);
+  const data=new Float32Array(104);
+  return sim=>{
+    gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(u.box,sim.w,sim.h);
+    gl.uniform1f(u.heat,sim.energy);
+    for(let pass=0;pass<2;pass++){
+      gl.uniform1i(u.pass,pass);
+      for(const b of sim.balls){
+        gl.uniform2f(u.centre,b.x,b.y);
+        gl.uniform1f(u.radius,b.radius);
+        gl.uniform2f(u.strain,b.xx,b.xy);
+        gl.uniform1f(u.rounding,b.small?.255:.175);
+        gl.uniform1f(u.pixel,sim.w/(gl.drawingBufferWidth*b.radius));
+        gl.uniform1f(u.clock,b.phase+sim.time*1.15);
+        const c=parseInt(b.color.slice(1),16);
+        gl.uniform3f(u.tint,(c>>16)/255,((c>>8)&255)/255,(c&255)/255);
+        let count=0;
+        for(const [nx,ny,d,c=0] of b.planes){
+          if(d>1.72*b.radius)continue;
+          data[count++]=nx;data[count++]=ny;data[count++]=d/b.radius;data[count++]=c*b.radius;
+        }
+        gl.uniform4fv(u['plane[0]'],data);
+        gl.uniform1i(u.n,count/4);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      }
+    }
+  }
+}
+
+// Canvas fallback for machines where hardware acceleration is unavailable.
+function flat(canvas){
+  const ctx=canvas.getContext('2d');
+  return sim=>{
+    const scale=canvas.width/sim.w;
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.clearRect(0,0,sim.w,sim.h);
+    for(const b of sim.balls){
+      const shape=new Path2D();
+      ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.radius,b.radius);
+      for(let i=0;i<160;i++){
+        const a=i*TAU/160,x=Math.cos(a),y=Math.sin(a);
+        let r=(1+b.xx*Math.cos(2*a)+b.xy*Math.sin(2*a));
+        for(const [nx,ny,d] of b.planes){
+          const cos=x*nx+y*ny;
+          if(cos<=0)continue;
+          const l=d/(b.radius*cos);
+          r=Math.min(l,r)-Math.max(0,.22-Math.abs(l-r))**2/.88;
+        }
+        shape.lineTo(r*x,r*y)
+      }
+      shape.closePath();
+      const g=ctx.createRadialGradient(-.33,-.44,.04,0,0,1.15);
+      g.addColorStop(0,b.color+'aa');g.addColorStop(.68,b.color);g.addColorStop(1,b.color+'bf');
+      ctx.fillStyle=g;ctx.shadowBlur=scale*b.radius*.16;ctx.shadowColor='#27205756';ctx.shadowOffsetY=scale*b.radius*.07;
+      ctx.fill(shape);ctx.shadowColor='transparent';ctx.clip(shape);
+      ctx.fillStyle='#ffffffd9';ctx.beginPath();ctx.ellipse(-.39,-.56,.19,.075,-.58,0,TAU);ctx.fill();
+      ctx.restore()
+    }
+  }
+}
+
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas');
+const sim=new Jelly(1,1);
+const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true});
+let draw=gl?webgl(canvas,gl):flat(canvas);
+canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
+canvas.addEventListener('webglcontextrestored',()=>{draw=webgl(canvas,gl);draw(sim)});
+let paused=false,prev=performance.now(),accum=0,shakeTimer=0,shakeAngle=0;
+let px=window.screenX,py=window.screenY,vx=0,vy=0,ow=outerWidth,oh=outerHeight;
+function resize(){
+  const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+  const dpr=Math.min(devicePixelRatio,2,Math.sqrt(2100000/(w*h)));
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  sim.resize(Math.sqrt(w/h),Math.sqrt(h/w));
+  draw(sim)
+}
+function motion(dt){
+  const x=window.screenX,y=window.screenY;
+  let dx=x-px,dy=y-py;
+  if(outerWidth!==ow||outerHeight!==oh||paused||document.hidden)dx=dy=vx=vy=0;
+  ow=outerWidth;oh=outerHeight;px=x;py=y;
+  const smooth=1-Math.exp(-dt/.047);
+  const scale=sim.opts.gain*sim.w/Math.max(1,canvas.clientWidth);
+  let nx=mix(vx,dx/dt*scale,smooth),ny=mix(vy,dy/dt*scale,smooth);
+  const k=Math.min(1,4.9/(Math.hypot(nx,ny)||1));
+  nx*=k;ny*=k;
+  sim.impulse(vx-nx,vy-ny);
+  vx=nx;vy=ny;
+}
+const step=1/120;
+function frame(now){
+  const dt=clamp((now-prev)/1000,1/300,1/20);prev=now;
+  motion(dt);
+  if(!paused){
+    accum+=dt;
+    while(accum>=step){
+      if(shakeTimer>0){
+        const t=.69-shakeTimer;
+        const power=Math.sin(t*TAU*3.35)*step*49*sim.opts.gain*(1-t*.96);
+        sim.impulse(power*Math.cos(shakeAngle+t*2.3),power*Math.sin(shakeAngle+t*2.3));
+        shakeTimer-=step;
+      }
+      sim.step(step);accum-=step;
+    }
+    draw(sim)
+  }
+  requestAnimationFrame(frame)
+}
+function pause(v){
+  paused=v;
+  $('pause').title=v?'继续':'暂停';
+  $('pause').setAttribute('aria-label',$('pause').title);
+  $('playIcon').setAttribute('d',v?'M7 5L18 12 7 19Z':'M8 5v14M16 5v14');
+}
+function shake(){pause(false);shakeTimer=.69;shakeAngle=Math.random()*TAU}
+function panel(open){$('panel').hidden=!open;$('tune').setAttribute('aria-expanded',open)}
+$('tune').onclick=()=>panel($('panel').hidden);
+$('pause').onclick=()=>pause(!paused);
+$('reset').onclick=()=>{pause(false);sim.reset(true)};
+$('shake').onclick=shake;
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tune,#panel'))panel(false)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')panel(false);
+  if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,input')){e.preventDefault();shake()}
+});
+const fields=[...document.querySelectorAll('input')];
+function update(){
+  const {count,fillers}=sim.opts;
+  for(const field of fields){
+    sim.opts[field.id]=Number(field.value);
+    field.previousElementSibling.value=['count','fillers'].includes(field.id)?field.value:Math.round(100*field.value)+'%';
+  }
+  if(count!==sim.opts.count||fillers!==sim.opts.fillers)sim.reset();
+  pause(false);
+}
+for(const field of fields)field.oninput=update;
+$('defaults').onclick=()=>{for(const f of fields)f.value=f.defaultValue;update();sim.reset()};
+function pointer(e){
+  const rect=canvas.getBoundingClientRect();
+  return {x:clamp((e.clientX-rect.left)*sim.w/rect.width,0,sim.w),
+          y:clamp((e.clientY-rect.top)*sim.h/rect.height,0,sim.h)}
+}
+canvas.onpointerdown=e=>{
+  if(e.button!==0||sim.drag)return;
+  const pt=pointer(e);
+  let chosen,score=1.16;
+  for(const b of sim.balls){
+    const d=Math.hypot(b.x-pt.x,b.y-pt.y)/b.radius;
+    if(d<score){chosen=b;score=d}
+  }
+  if(!chosen)return;
+  pause(false);
+  canvas.setPointerCapture(e.pointerId);
+  sim.drag={...pt,b:chosen,id:e.pointerId,offX:chosen.x-pt.x,offY:chosen.y-pt.y};
+  sim.drag.x=chosen.x;sim.drag.y=chosen.y;
+};
+canvas.onpointermove=e=>{
+  const d=sim.drag;
+  if(d&&d.id===e.pointerId){
+    const pt=pointer(e);
+    d.x=pt.x+d.offX;d.y=pt.y+d.offY;
+    sim.energy=Math.min(1,sim.energy+.038);
+  }
+};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{
+  if(e.pointerId===sim.drag?.id)sim.drag=null;
+};
+$('pop').onclick=()=>{
+  const w=Math.min(544,screen.availWidth-36),h=Math.min(666,screen.availHeight-112);
+  const p=window.open(location.href.split('#')[0]+'#mini?'+new URLSearchParams(sim.opts),'jelly_balls','popup=yes,width='+w+',height='+h+',left='+Math.round((screen.availWidth-w)/2)+',top='+Math.max(0,Math.round((screen.availHeight-h-75)/2)));
+  if(p)p.focus();else $('tip').textContent='请将浏览器还原为窗口后拖动标题栏';
+};
+if(location.hash.startsWith('#mini')){
+  $('pop').hidden=true;
+  const params=new URLSearchParams(location.hash.split('?')[1]);
+  for(const f of fields)if(params.has(f.id))f.value=params.get(f.id);
+}
+update();resize();sim.reset();
+new ResizeObserver(resize).observe(canvas);
+document.addEventListener('visibilitychange',()=>{px=window.screenX;py=window.screenY;prev=performance.now();vx=vy=0});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
